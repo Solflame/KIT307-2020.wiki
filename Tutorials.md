@@ -101,7 +101,7 @@ If you still have time, you could try searching for Bresenham's circle algorithm
 
 # 2D Transformations
 
-For this tutorial, you can continue to use the project you were working on in [tutorial 1](#2D%20Drawing). If you haven't completed tutorial 1, you should at least get the **drawDDALine** method working before continuing.
+For this tutorial, you can continue to use the project you were working on in [tutorial 1](#2D-Drawing). If you haven't completed tutorial 1, you should at least get the **drawDDALine** method working before continuing.
 
 ### Getting Started
 

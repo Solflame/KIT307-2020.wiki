@@ -5,18 +5,18 @@
 ## Table of Contents
 
 ### Tutorials | *2D Graphics*
-[2D Drawing](#2D-Drawing)  
-[2D Transformations](#2D-Transformations)
+[2D Drawing](Tutorials#2D-Drawing)  
+[2D Transformations](Tutorials#2D-Transformations)
 
 ### Tutorials | *3D Graphics*
-[3D Objects](#3D-Objects)  
-[Sweeps and Composites](#Sweeps-and-Composites)
+[3D Objects](Tutorials#3D-Objects)  
+[Sweeps and Composites](Tutorials#Sweeps-and-Composites)
 
 ### Tutorials | *Animation and Effects*
-[Lighting and Shaders](#Lighting-and-Shaders)  
-[Animation](#Animation)  
-[Textures](#Textures)  
-[Effects and Sound](#Effects-and-Sound)  
+[Lighting and Shaders](Tutorials#Lighting-and-Shaders)  
+[Animation](Tutorials#Animation)  
+[Textures](Tutorials#Textures)  
+[Effects and Sound](Tutorials#Effects-and-Sound)  
 
 ### Assignments
 [In-Semester Test](#Test)  
