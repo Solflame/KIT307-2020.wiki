@@ -2,7 +2,7 @@
 ![](https://img.shields.io/badge/engine-t3d--graphics--engine-informational?link=https://github.com/rollingt/t3d-graphics-engine)  
 ![](https://img.shields.io/badge/course-KIT307,%20Semester%202,%202020-informational)
 
-## Table of Contents
+## Unit Content
 
 ### Tutorials | *2D Graphics*
 [2D Drawing](Tutorials#2D-Drawing)  
