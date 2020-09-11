@@ -129,7 +129,7 @@ In this tutorial you will be creating two new Mesh classes for T3D: a pyramid an
 > This is the same process you should follow to set up an application for the assignment!
 
 ## Getting Started
-1. Create a new application class called *Tutorial4*.
+1. Create a new application class called *Tutorial3*.
     * This will be a subclass of WinGLApplication.
 2. Wrap the class declaration in the header file in a namespace block.
     ```
@@ -148,7 +148,7 @@ In this tutorial you will be creating two new Mesh classes for T3D: a pyramid an
     ```
 5. Add the following *init()* definition to the .cpp file.
     ```
-    bool Tutorial4::init(){  
+    bool Tutorial3::init(){  
     WinGLApplication::init();  
     // more code to come...
     
@@ -192,20 +192,21 @@ In this tutorial you will be creating two new Mesh classes for T3D: a pyramid an
     cube->getTransform()->setParent(root);
     cube->getTransform()->name = "Cube";
     ```
-10.  Add any missing *#includes* at the top of *Tutorial4.cpp* file to fix compiler errors.
+10.  Add any missing *#includes* at the top of *Tutorial3.cpp* file to fix compiler errors.
 11. Modify the *Main.cpp* file so that it creates and runs your new application.
-    * The application should display the cube without errors at this stage, although you may need to move the camera around using the mouse and WASD on the keyboard to see the cube.
+    > **Note**  
+    > The application should display the cube without errors at this stage, although you may need to move the camera around using the mouse and **WASD** on the keyboard to see the cube.
 
 ## Creating a Pyramid Class
 First we will create a very simple shape - a square pyramid.
 
 1. Add a new *Pyramid* class that is a subclass of *Mesh*.
-    * You will need to add namespace commands to the header and .cpp file as you did for the Tutorial4 application.
+    * You will need to add namespace commands to the header and .cpp file as you did for the Tutorial3 application.
 2. Add a *size* parameter to the constructor.
 3. Copy code from *Cube.cpp* into *Pyramid.cpp*.
     * The code to be copied is from the beginning of the constructor `(numVerts = 4*6;)` down to, and including, the line `calcNormals();`.
-4. In *Tutorial4::init()*, change your code so that it constructs a pyramid instead of a cube.
-5. Run the application
+4. In *Tutorial3::init()*, change your code so that it constructs a pyramid instead of a cube.
+5. Run the application.
     * You should still see a cube.
 
 Now you will modify the *Pyramid* constructor so that it creates vertices and faces for a Pyramid instead of a cube as described below.
@@ -322,8 +323,259 @@ The wireframe view could help with further debugging, it can be toggled with **F
 ***
 
 # Sweeps and Composites
+In this tutorial you will be creating a simplified version of the Pixar lamp. This is similar to the type of objects that are required for Assignment 1.
 
-TBA
+![Lamp](Images/lamp.png "Lamp")
+
+## Getting Started
+1. Create a new application class called *Tutorial4*.
+    * This will be a subclass of WinGLApplication.
+2. Follow steps **2** to **6** from [3D Objects - Gettings Started](Tutorials#3D-Objects).
+3. Modify the *Main.cpp* file so that it creates and runs your new application.
+
+    > **Note**  
+    > The *Tutorial4* class will need to be updated once the lamp class is created.
+
+## Creating a Lamp Class
+First we will create the lamp class as a composite object. This is a useful technique for keeping all the component parts together.
+
+1. Add a new *Lamp* class that is a subclass of *GameObject*.
+    * You will need to add the namespace commands to the *Lamp.cpp* and *Lamp.h* files.
+2. Add a *T3DApplication\** parameter to the constructor.
+3. Add member variables for the component parts: *base*, *arm1*, *arm2*, *baseJoint*, *elbowJoint*, and *shadeJoint*.
+    * These should be of the type *GameObject\**.
+
+> **Note**  
+> Naming a part with the *Joint* suffix is a good way to remember that the part will be used for animation.  
+> The *Lamp.h* file should match the following.
+> ```
+> #pragma once
+> #include "GameObject.h"
+>
+> namespace T3D {
+>   class Lamp :
+>       public GameObject {
+>
+>       public:
+>           Lamp(T3DApplication* app);
+>           ~Lamp(void);
+>
+>           GameObject *base;
+>           GameObject *arm1;
+>           GameObject *arm2;
+>           GameObject *baseJoint;
+>           GameObject *elbowJoint;
+>           GameObject *shadeJoint;
+>       };
+> }
+> ```
+
+### Lamp Base
+1. In the constructor, add a *cylinder* mesh.
+    * Remember to also include *cylinder.h*.
+    ```
+    Lamp::Lamp(T3DApplication* app):GameObject(app) {
+        setMesh(new Cylinder(.1, .01, 16));
+        getTransform()->name = "Lamp";
+    }
+    ```
+2. In *Tutorial4.cpp*, add a *lamp* instance to the *init()* method.
+    ```
+    Material *grey = renderer->createMaterial(Renderer::PR_OPAQUE);
+    grey->setDiffuse(0.8, 0.8, 0.9, 1);
+
+    Lamp* lamp = new Lamp(this);
+    lamp->setMaterial(grey);
+    lamp->getTransform()->setLocalPosition(Vector3(0, 0, 0));
+    lamp->getTransform()->setParent(root);
+    ```
+3. In *Tutorial4.cpp*, add a camera controller to the *init()* method.
+    ```
+    // This camera is super fast... you have been warned
+    GameObject* camObj = new GameObject(this);
+
+    renderer->camera =
+        new Camera(Camera::PERSPECTIVE, 0.1, 500.0, 45.0, 1.6);
+
+    camObj->getTransform()->setLocalPosition(Vector3(0, 0.5, 3));
+    camObj->setCamera(renderer->camera);
+    camObj->getTransform()->setParent(root);
+    camObj->addComponent(new KeyboardController());
+    ```
+4. In the constructor, add a *cylinder* for the base.
+    ```
+    base = new GameObject(app); // Note the use of 'app' not 'this'
+    base->setMesh(new Cylinder(.02, .01, 16));
+    base->getTransform()->setParent(getTransform()); // Attachs to the Lamp transform
+    base->getTransform()->setLocalPosition(Vector3(0, 0.02, 0));
+    base->getTransform()->name = "Base";
+    ```
+5. In *Tutorial4.cpp*, add a material for the *lamp* base component to the *init()* method.
+    * Sub-components must have their material separately.
+    ```
+    lamp->base->setMaterial(grey);
+    ```
+
+5. Run the application.
+    * You should only see the lamp base.
+
+### Lamp Arms
+We are going to make the arms of the lamp using the Sweep class. We could use a cube and scale it, but by using the Sweep class we can create a nicely bevelled shape that will look much better.
+
+#### Creating the Lamp Arm with Sweeps
+1. In the constructor, add a sweep profile.
+    ```
+    std::vector<Vector3> armProfile;
+    armProfile.push_back(Vector3(0.0f, -0.12f, 0.0f));
+    armProfile.push_back(Vector3(0.014f, -0.114f, 0.0f));
+    armProfile.push_back(Vector3(0.02f, -0.1f, 0.0f));
+    armProfile.push_back(Vector3(0.02f, 0.1f, 0.0f));
+    armProfile.push_back(Vector3(0.014f, 0.114f, 0.0f));
+    armProfile.push_back(Vector3(0.0f, 0.12f, 0.0f));
+    armProfile.push_back(Vector3(-0.014f, 0.114f, 0.0f));
+    armProfile.push_back(Vector3(-0.02f, 0.1f, 0.0f));
+    armProfile.push_back(Vector3(-0.02f, -0.1f, 0.0f));
+    armProfile.push_back(Vector3(-0.014f, -0.114f, 0.0f));
+    ```
+    > **Note**  
+    > None of the vertices have been duplicated. This creates a smooth shading around the perimeter of the arm profile, giving it a curved appearance.  
+    > A sharper appearance could be created by adding some duplicate vertices.
+2. In *Lamp.h*, add a SweepPath.
+    * Remember to also include *SweepPath.h*.
+    ```
+    SweepPath armsp;
+    Transform t;
+    ```
+    ![Lamp Arm](Images/lamp_arm.png "Lamp Arm")
+    > **Note**  
+    > As the profile is centred around the origin point, scaling the profile to size 0 creates edges that meet at a single point. This closes the sweep similar to the cap of a cylinder.  
+    > In this case, the path being created will consist of these steps:
+    > * Rotate so that the profile is in YZ plane (from XY plane), scale to 0%, position 1cm in -ve x-direction.
+    > * Scale back up to 90%.
+    > * Scale to 100%, move x-position to -0.75cm.
+    > * Move x-position to +0.75cm.
+    > * Scale to 90%, move to +1cm.
+    > * Scale to 0%.
+
+3. Create the first transform.
+    ```
+    t.setLocalPosition(Vector3(-0.01, 0, 0));
+    t.setLocalRotation(Quaternion(Vector3(0, Math::PI / 2, 0)));
+    t.setLocalScale(Vector3(0, 0, 1.0)); // No need to scale the z-direction as the profile is in the XY plane
+    armsp.addTransform(t);
+    ```
+4. Adjust the scale for the next path instance.
+    ```
+    t.setLocalScale(Vector3(0.9, 1, 1.0));
+    armsp.addTransform(t);
+    ```
+5. Adjust the position and scale for the next path instance.
+    ```
+    t.setLocalPosition(Vector3(-0.0075, 0, 0));
+    t.setLocalScale(Vector3(1, 1, 1.0));
+    armsp.addTransform(t);
+    ```
+6. Adjust the position for the next path instance.
+    ```
+    t.setLocalPosition(Vector3(0.0075, 0, 0));
+    armsp.addTransform(t);
+    ```
+7. Adjust the position and scale for the next path instance.
+    ```
+    t.setLocalPosition(Vector3(0.01, 0, 0));
+    t.setLocalScale(Vector3(0.9, 1, 1.0));
+    armsp.addTransform(t);
+    ```
+8. Adjust the scale for the final cap.
+    ```
+    t.setLocalScale(Vector3(0, 0, 1.0));
+    armsp.addTransform(t);
+    ```
+9. Now use the profile and sweep path to create the first arm.
+    ```
+    arm1 = new GameObject(app);
+    arm1->setMesh(new Sweep(armProfile, armsp, false));
+    arm1->getTransform()->setLocalPosition(Vector3(0, 0.2, 0)); // Not correctly positioned yet
+    arm1->getTransform()->setParent(base->getTransform()); // Not correct attachment yet
+    arm1->getTransform()->name = "Arm1";
+    ```
+10. In Tutorial4.cpp, add a material for the first arm component to the init() method.
+11. Run the application and see how the arm looks.
+    * Use the wireframe mode to see how the cap scaling works.
+    * Note that the shading looks a little off, and lacks a sharp bevel.
+12. Correct the vertices by adding duplicate transforms to the sweep path.
+    * This ensures that each tranform setup (excluding the two caps) will be added to the sweep path twice.
+    ```
+    armsp.addTransform(t);
+    ```
+13. Run the application and ensure the arm now looks correct.
+
+#### Attaching the Arms
+Attaching the arms directly to the lamp hierachy would cause them to be centered on the origin point, which would make animating them difficult. Instead we will create two empty game objects to act as joints for the arms.
+
+![Joints](Images/lamp_joints.png "Joints")
+
+> **Note**  
+> Any animation will be performed on the joints rather than on the arms.
+
+1. In the constructor, create the joints.
+    ```
+    baseJoint = new GameObject(app);
+    baseJoint->getTransform()->setParent(base->getTransform());
+    baseJoint->getTransform()->name = "BaseJoint";
+
+    elbowJoint = new GameObject(app);
+    elbowJoint->getTransform()->setLocalPosition(Vector3(0, 0.2, 0));
+    elbowJoint->getTransform()->setParent(baseJoint->getTransform());
+    elbowJoint->getTransform()->setLocalRotation(Quaternion(Vector3(Math::PI / 4, 0, 0))); // This rotation just sets a good starting pose
+    elbowJoint->getTransform()->name = "ElbowJoint"
+
+    shadeJoint = new GameObject(app);
+    shadeJoint->getTransform()->setLocalPosition(Vector3(0, 0.2, 0));
+    shadeJoint->getTransform()->setParent(elbowJoint->getTransform());
+    shadeJoint->getTransform()->name = "ShadeJoint";
+    ```
+    > **Note**  
+    > None of these game objects have meshes attached yet. When meshs have been added they will need their materials set in the init() method.
+2. Attach the first arm to the baseJoint with a 10cm y-offset and create a second arm attached to the elbowJoint.
+    ```
+    arm1 = new GameObject(app);
+    arm1->setMesh(new Sweep(armProfile, armsp, false));
+    arm1->getTransform()->setLocalPosition(Vector3(0, 0.1, 0));
+    arm1->getTransform()->setParent(baseJoint->getTransform());
+    arm1->getTransform()->name = "Arm1";
+
+    arm2 = new GameObject(app);
+    arm2->setMesh(new Sweep(armProfile, armsp, false));
+    arm2->getTransform()->setLocalPosition(Vector3(0, 0.1, 0));
+    arm2->getTransform()->setParent(elbowJoint->getTransform());
+    arm2->getTransform()->name = "Arm2";
+    ```
+3. In Tutorial4.cpp, add a material for the second arm component to the init() method.
+
+> **Experiment**  
+> In the init() method, try adjusting the joint rotations and see what happens.
+> 
+> The baseJoint rotates best around the x and y axises, while the elbowJoint looks odd when rotated around any axis other than the x-axis.
+> ```
+> lamp->baseJoint->getTransform()->setLocalRotation(Quaternion(Vector3(-Math::PI / > 10, Math::PI / 4, 0)));
+> lamp->elbowJoint->getTransform()->setLocalRotation(Quaternion(Vector(Math::PI / 4, 0, 0)));
+> ```
+
+### Lamp Shade
+The final sweep to be created is the lamp shade. This code is not provided and will need to be created with your understanding of the past sections.
+
+![Shade Profile](Images/lampshade_profile.png "Shade Profile")
+
+1. Define a new sweep profile for the lamp shade.
+    * The profile should cover half of the cross section and should include both the inside and outside of the shade.
+    * Some duplicated vertices will be needed where sharp edges are required.
+    * The diagram is a suggested profile of the lamp shade.
+        * Orange dots are vertex locations.
+        * Red dots are vertices that should be duplicated for sharper edges.
+        * The pivot point of the shade should be at (0, 0);
+2. Attach the new lamp shade to the shadeJoint.
+3. In Tutorial4.cpp, add a material for the lamp shade component to the init() method.
 
 ***
 ***
