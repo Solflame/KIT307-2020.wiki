@@ -44,7 +44,7 @@ The specific requirements are:
 
 ### Task 3: Shader 10%
 For this task you will create a new shader. The shader should be based on your *Phong* pixel shader
-from the *Lighting and Shaders* tutorial, and should be modified to produce a simple cel-shading effect.
+from the [*Lighting and Shaders*](Tutorials#Lighting-and-Shaders) tutorial, and should be modified to produce a simple cel-shading effect.
 
 To achieve this, you will apply the following pseudocode:
 ```
